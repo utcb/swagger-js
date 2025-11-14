@@ -212,4 +212,50 @@ describe('buildRequest - OAS 3.0.x', () => {
       });
     });
   });
+
+  describe('application/x-www-form-urlencoded string coercion', () => {
+    const spec = {
+      openapi: '3.0.4',
+      paths: {
+        '/string-form/': {
+          post: {
+            operationId: 'stringForm',
+            requestBody: {
+              required: true,
+              content: {
+                'application/x-www-form-urlencoded': {
+                  schema: {
+                    type: 'object',
+                    properties: {
+                      tags: {
+                        type: 'string',
+                      },
+                    },
+                  },
+                },
+              },
+            },
+            responses: {
+              200: {
+                description: 'ok',
+              },
+            },
+          },
+        },
+      },
+    };
+
+    test('keeps raw string when it resembles JSON', () => {
+      const req = buildRequest({
+        spec,
+        operationId: 'stringForm',
+        requestBody: {
+          tags: '[1,2,3,4]',
+        },
+        requestContentType: 'application/x-www-form-urlencoded',
+      });
+
+      expect(req.body).toBe('tags=%5B1%2C2%2C3%2C4%5D');
+    });
+  });
 });

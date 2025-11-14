@@ -61,12 +61,17 @@ export default function buildRequest(options, req) {
         ) {
           if (typeof requestBody === 'object') {
             const encoding = requestBodyDef.content[requestContentType]?.encoding ?? {};
+            const schemas = requestBodyDef.content[requestContentType]?.schema ?? {};
 
             req.form = {};
             Object.keys(requestBody).forEach((k) => {
               let value;
               try {
-                value = JSON.parse(requestBody[k]);
+                if (schemas.properties && "string" == schemas.properties[k]) {
+                  value = requestBody[k];
+                } else {
+                  value = JSON.parse(requestBody[k]);
+                }
               } catch {
                 value = requestBody[k];
               }
