@@ -61,13 +61,13 @@ export default function buildRequest(options, req) {
         ) {
           if (typeof requestBody === 'object') {
             const encoding = requestBodyDef.content[requestContentType]?.encoding ?? {};
-            const schemas = requestBodyDef.content[requestContentType]?.schema ?? {};
 
             req.form = {};
             Object.keys(requestBody).forEach((k) => {
               let value;
+              let type = requestBodyDef.content[requestContentType]?.schema?.properties?.[k]?.type;
               try {
-                if (schemas.properties && "string" == schemas.properties[k]) {
+                if (type === 'string') {
                   value = requestBody[k];
                 } else {
                   value = JSON.parse(requestBody[k]);
@@ -77,7 +77,7 @@ export default function buildRequest(options, req) {
               }
               req.form[k] = {
                 value,
-                encoding: encoding[k] || {},
+                encoding: encoding[k] || (type === 'array' ? {'explode': true} : {}),
               };
             });
           } else if (typeof requestBody === 'string') {
